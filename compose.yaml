@@ -6,7 +6,9 @@ services:
     restart: unless-stopped
     environment:
       - discovery.type=single-node
-      - xpack.security.enabled=false
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-changeme-elastic}
       - bootstrap.memory_lock=true
     ulimits:
       memlock:
@@ -21,11 +23,44 @@ services:
     volumes:
       - elasticsearch-data:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS -u \"elastic:$${ELASTIC_PASSWORD}\" 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 30
       start_period: 30s
+    networks:
+      - elk
+
+  setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    restart: "no"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-changeme-elastic}
+      - KIBANA_PASSWORD=${KIBANA_PASSWORD:-changeme-kibana}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -u
+        escaped_pw="$${KIBANA_PASSWORD//\\/\\\\}"
+        escaped_pw="$${escaped_pw//\"/\\\"}"
+        payload=$$(printf '{"password":"%s"}' "$$escaped_pw")
+        for i in $$(seq 1 30); do
+          code=$$(curl -s -o /dev/null -w '%{http_code}' -u "elastic:$${ELASTIC_PASSWORD}" \
+            -X POST -H 'Content-Type: application/json' \
+            http://elasticsearch:9200/_security/user/kibana_system/_password \
+            -d "$$payload")
+          if [ "$$code" = "200" ]; then
+            echo "kibana_system password set"
+            exit 0
+          fi
+          echo "attempt $$i: HTTP $$code, retrying in 5s"
+          sleep 5
+        done
+        echo "failed to set kibana_system password" >&2
+        exit 1
     networks:
       - elk
 
@@ -35,8 +70,11 @@ services:
     depends_on:
       elasticsearch:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     environment:
       - LS_JAVA_OPTS=-Xms512m -Xmx512m
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:-changeme-elastic}
     mem_limit: 1536m
     volumes:
       - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
@@ -56,13 +94,18 @@ services:
     depends_on:
       elasticsearch:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD:-changeme-kibana}
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef}
     mem_limit: 1g
     ports:
       - "127.0.0.1:5601:5601"
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status | grep -q '\"level\":\"available\"' || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 30
