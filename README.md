@@ -7,13 +7,13 @@ Docker container logs -> Filebeat -> Logstash -> Elasticsearch -> Kibana
 (/var/lib/docker/containers/*/*.log)
 ```
 
-| Service | Exposed | Notes |
-| --- | --- | --- |
-| elasticsearch | `127.0.0.1:9200` | single node; config in `elasticsearch/config/elasticsearch.yml` |
-| setup | none | one-shot: sets the `kibana_system` password, registers the ILM policy and index template (`setup/`) |
-| logstash | none (internal 5044/9600) | pipeline in `logstash/pipeline/logstash.conf` |
-| kibana | `127.0.0.1:5601` | config in `kibana/config/kibana.yml` |
-| filebeat | none | reads container log files and the Docker socket |
+| Service       | Exposed                   | Notes                                                                                               |
+| ------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| elasticsearch | `127.0.0.1:9200`          | single node; config in `elasticsearch/config/elasticsearch.yml`                                     |
+| setup         | none                      | one-shot: sets the `kibana_system` password, registers the ILM policy and index template (`setup/`) |
+| logstash      | none (internal 5044/9600) | pipeline in `logstash/pipeline/logstash.conf`                                                       |
+| kibana        | `127.0.0.1:5601`          | config in `kibana/config/kibana.yml`                                                                |
+| filebeat      | none                      | reads container log files and the Docker socket                                                     |
 
 ## Quick start
 
@@ -65,14 +65,14 @@ docker compose down -v      # remove containers and the log data volume
 
 Useful fields:
 
-| Field | Example (KQL) |
-| --- | --- |
-| `container.name` | `container.name : "my-app"` |
+| Field                  | Example (KQL)                   |
+| ---------------------- | ------------------------------- |
+| `container.name`       | `container.name : "my-app"`     |
 | `container.image.name` | `container.image.name : nginx*` |
-| `container.id` | `container.id : abc123*` |
-| `log.file.path` | log file path |
-| `message` | `message : "error"` |
-| `stream` | `stdout` / `stderr` |
+| `container.id`         | `container.id : abc123*`        |
+| `log.file.path`        | log file path                   |
+| `message`              | `message : "error"`             |
+| `stream`               | `stdout` / `stderr`             |
 
 - String fields are mapped dynamically as `text` plus `.keyword`. Use `container.name.keyword` for aggregation, sorting and exact match.
 - Logs of short-lived containers can appear with a delay of ten-odd seconds (Filebeat scans for new files every 10 seconds by default).

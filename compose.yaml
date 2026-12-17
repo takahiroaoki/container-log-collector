@@ -21,7 +21,11 @@ services:
       - ./elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
       - elasticsearch-data:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -u \"elastic:$${ELASTIC_PASSWORD}\" 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          'curl -fsS -u "elastic:$${ELASTIC_PASSWORD}" ''http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'' >/dev/null || exit 1',
+        ]
       interval: 10s
       timeout: 10s
       retries: 30
@@ -56,7 +60,8 @@ services:
       - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
       - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:9600/ >/dev/null || exit 1"]
+      test:
+        ["CMD-SHELL", "curl -fsS http://localhost:9600/ >/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 30
@@ -80,7 +85,11 @@ services:
     volumes:
       - ./kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status | grep -q '\"level\":\"available\"' || exit 1"]
+      test:
+        [
+          "CMD-SHELL",
+          'curl -fsS http://localhost:5601/api/status | grep -q ''"level":"available"'' || exit 1',
+        ]
       interval: 10s
       timeout: 10s
       retries: 30
