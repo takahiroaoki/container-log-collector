@@ -1,0 +1,4 @@
+# Bind the API on all interfaces (used by the compose healthcheck)
+api.http.host: "0.0.0.0"
+# Disable internal monitoring (the image default points at Elasticsearch without credentials)
+xpack.monitoring.enabled: false

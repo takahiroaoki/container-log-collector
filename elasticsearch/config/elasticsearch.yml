@@ -1,0 +1,14 @@
+# Image defaults (kept because this file replaces the image's elasticsearch.yml)
+cluster.name: "docker-cluster"
+network.host: 0.0.0.0
+
+# Single-node cluster
+discovery.type: single-node
+
+# Local-only minimal security: authentication on, TLS off.
+# The elastic password is bootstrapped from ELASTIC_PASSWORD (see compose.yaml).
+xpack.security.enabled: true
+xpack.security.http.ssl.enabled: false
+
+# Requires the memlock ulimit set in compose.yaml
+bootstrap.memory_lock: true
