@@ -1,0 +1,10 @@
+# Image defaults (kept because this file replaces the image's kibana.yml)
+server.host: "0.0.0.0"
+server.shutdownTimeout: "5s"
+monitoring.ui.container.elasticsearch.enabled: true
+
+# Elasticsearch connection. The password (ELASTICSEARCH_PASSWORD) and the
+# encryption key (XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY) come from the
+# environment (see compose.yaml).
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+elasticsearch.username: "kibana_system"

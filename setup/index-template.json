@@ -1,0 +1,9 @@
+{
+  "index_patterns": ["docker-logs-*"],
+  "template": {
+    "settings": {
+      "index.lifecycle.name": "docker-logs",
+      "index.number_of_replicas": 0
+    }
+  }
+}
