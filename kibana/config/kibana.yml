@@ -8,3 +8,7 @@ monitoring.ui.container.elasticsearch.enabled: true
 # environment (see compose.yaml).
 elasticsearch.hosts: ["http://elasticsearch:9200"]
 elasticsearch.username: "kibana_system"
+
+# Disable usage collection
+telemetry.optIn: false
+telemetry.allowChangingOptInStatus: false

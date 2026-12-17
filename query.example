@@ -1,0 +1,5 @@
+// ES|QL sample
+FROM docker-logs-*
+| WHERE container.name NOT LIKE "container-log-collector-*"
+| SORT @timestamp DESC
+| KEEP @timestamp, container.id, container.name, container.image.name, message, stream

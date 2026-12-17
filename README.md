@@ -1,6 +1,6 @@
 # container-log-collector
 
-Elastic Stack 9.6.0 setup for browsing the logs of all Docker containers on the host in Kibana.
+Elastic Stack setup for browsing the logs of all Docker containers on the host in Kibana.
 
 ```
 Docker container logs -> Filebeat -> Logstash -> Elasticsearch -> Kibana
